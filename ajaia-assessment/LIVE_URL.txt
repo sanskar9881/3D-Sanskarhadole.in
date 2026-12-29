@@ -1,5 +1,6 @@
 Live demo (static build, demo mode — localStorage persistence, seeded users, sharing simulated in-browser):
-https://htmlpreview.github.io/?https://github.com/sanskar9881/3D-Sanskarhadole.in/blob/main/ajaia-assessment/docs/index.html
+https://raw.githack.com/sanskar9881/3D-Sanskarhadole.in/main/ajaia-assessment/docs/index.html
+Backup mirror: https://htmlpreview.github.io/?https://github.com/sanskar9881/3D-Sanskarhadole.in/blob/main/ajaia-assessment/docs/index.html
 
 Source code (ajaia-assessment folder):
 https://github.com/sanskar9881/3D-Sanskarhadole.in/tree/main/ajaia-assessment

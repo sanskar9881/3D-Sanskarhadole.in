@@ -19,7 +19,7 @@
 | `VIDEO_SCRIPT.md` | Walkthrough narration script |
 
 ## Live demo & source
-- **Live demo (demo mode):** https://htmlpreview.github.io/?https://github.com/sanskar9881/3D-Sanskarhadole.in/blob/main/ajaia-assessment/docs/index.html
+- **Live demo (demo mode):** https://raw.githack.com/sanskar9881/3D-Sanskarhadole.in/main/ajaia-assessment/docs/index.html
   Static build mirroring the app client-side — localStorage persistence, seeded users, sharing simulated
   in-browser. Clearly labelled demo mode in the UI.
 - **Source:** https://github.com/sanskar9881/3D-Sanskarhadole.in/tree/main/ajaia-assessment

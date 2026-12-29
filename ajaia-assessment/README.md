@@ -46,7 +46,7 @@ stranger gets 403, non-owner cannot share/delete), txt/md upload + unsupported-t
 and Markdown conversion / HTML sanitizing.
 
 ## Live demo
-**Demo (static build, demo mode):** https://htmlpreview.github.io/?https://github.com/sanskar9881/3D-Sanskarhadole.in/blob/main/ajaia-assessment/docs/index.html
+**Demo (static build, demo mode):** https://raw.githack.com/sanskar9881/3D-Sanskarhadole.in/main/ajaia-assessment/docs/index.html
 The demo mirrors the app client-side: data persists in your browser (localStorage), seeded users
 `sanskar@demo` / `priya@demo` / `rahul@demo` (password `demo123`), sharing simulated between them.
 The full server version below is the real implementation (SQLite + server-enforced permissions).

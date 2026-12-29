@@ -1,0 +1,9 @@
+Live demo (static build, demo mode — localStorage persistence, seeded users, sharing simulated in-browser):
+https://htmlpreview.github.io/?https://github.com/sanskar9881/3D-Sanskarhadole.in/blob/main/ajaia-assessment/docs/index.html
+
+Source code (ajaia-assessment folder):
+https://github.com/sanskar9881/3D-Sanskarhadole.in/tree/main/ajaia-assessment
+
+Seeded logins (password for all: demo123): sanskar@demo, priya@demo, rahul@demo
+
+Full server version (Node.js + SQLite, server-enforced permissions): run `node server.js` from the source, or deploy with the included render.yaml (Render Web Service, start command: node server.js).

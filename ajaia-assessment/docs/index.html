@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ajaia Docs</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f1f3f4;color:#202124}
+button{cursor:pointer;border:1px solid #dadce0;background:#fff;border-radius:6px;padding:7px 12px;font-size:14px}
+button:hover{background:#f8f9fa}.primary{background:#1a73e8;color:#fff;border-color:#1a73e8}.primary:hover{background:#1765cc}
+input,select{padding:8px 10px;border:1px solid #dadce0;border-radius:6px;font-size:14px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#202124;color:#fff;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:90vw}
+#toast.show{opacity:1}#toast.err{background:#b3261e}
+.login{max-width:420px;margin:8vh auto;background:#fff;padding:36px;border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+.login h1{margin:0}.sub{color:#5f6368}.login label{display:block;margin:14px 0}.login input{width:100%;margin-top:4px}
+.login button[type=submit]{width:100%;background:#1a73e8;color:#fff;border:none;padding:11px;font-size:15px}
+.seeded{margin-top:22px;background:#f8f9fa;padding:14px;border-radius:8px;font-size:13px}
+.seeded button{margin:6px 6px 0 0;font-size:13px}
+header{display:flex;gap:14px;align-items:center;background:#fff;padding:10px 18px;border-bottom:1px solid #dadce0}
+.logo{font-size:19px;font-weight:600}#search{flex:1;max-width:420px}#who{margin-left:auto;color:#5f6368;font-size:14px}
+main{display:flex;min-height:calc(100vh - 53px)}
+aside{width:300px;padding:18px;border-right:1px solid #dadce0;background:#fff}
+aside h3{color:#5f6368;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:20px 0 8px}
+#newDoc{width:100%;padding:11px}.uploadBtn{display:block;text-align:center;margin-top:10px;padding:10px;border:1px dashed #1a73e8;color:#1a73e8;border-radius:6px;cursor:pointer;font-size:14px}
+.docItem{padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:4px}
+.docItem:hover{background:#f1f3f4}.docItem.active{background:#e8f0fe}
+.docItem .t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.docItem .m{font-size:12px;color:#5f6368}
+.empty{color:#80868b;font-size:13px;padding:6px 12px}
+.editorWrap{flex:1;padding:22px;overflow:auto}
+#emptyState{text-align:center;color:#5f6368;margin-top:18vh;font-size:17px}
+#editorPane{max-width:820px;margin:0 auto}
+.docHead{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+#docTitle{flex:1;font-size:19px;font-weight:600;border-color:transparent;background:transparent}
+#docTitle:focus{border-color:#dadce0;background:#fff}
+.badge{background:#e8f0fe;color:#1a73e8;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+#saveStatus{color:#5f6368;font-size:13px;min-width:70px}
+#sharePanel{background:#fff;border:1px solid #dadce0;border-radius:10px;padding:16px;margin-bottom:12px}
+.shareRow{display:flex;gap:8px;margin:10px 0}.shareRow input{flex:1}
+#shareList{font-size:13px;color:#3c4043}#shareList div{padding:3px 0}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;background:#edf2fa;padding:8px;border-radius:24px;margin-bottom:14px}
+.toolbar button{border:none;background:transparent;min-width:36px}.toolbar button:hover{background:#d3e3fd}
+#editor{background:#fff;min-height:65vh;padding:56px 64px;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.2);outline:none;line-height:1.6;font-size:16px}
+#editor[contenteditable=false]{background:#fcfcfc}
+@media(max-width:760px){main{flex-direction:column}aside{width:auto;border-right:none}#editor{padding:28px 20px}}
+</style></head>
+<body>
+<div id="toast"></div>
+
+<section id="loginView" class="login">
+  <h1>📄 Ajaia Docs</h1>
+  <p class="sub">Lightweight collaborative document editor</p><p class="sub" style="background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:8px 10px;font-size:13px"><b>Demo mode:</b> static build — data persists in your browser (localStorage), sharing simulated between seeded users. Full Node + SQLite server is in the repo (server.js).</p>
+  <form id="loginForm">
+    <label>Email <input id="email" type="email" required placeholder="sanskar@demo"></label>
+    <label>Password <input id="password" type="password" required placeholder="demo123"></label>
+    <button type="submit">Log in</button>
+  </form>
+  <div class="seeded">
+    <b>Seeded test users</b> (password for all: <code>demo123</code>) — click to fill:
+    <div id="seedBtns"></div>
+  </div>
+</section>
+
+<section id="appView" hidden>
+  <header>
+    <span class="logo">📄 Ajaia Docs</span>
+    <input id="search" placeholder="Search documents…">
+    <span id="who"></span>
+    <button id="logout">Log out</button>
+  </header>
+  <main>
+    <aside>
+      <button id="newDoc" class="primary">+ New document</button>
+      <label class="uploadBtn">⬆ Upload .txt / .md / .docx
+        <input id="fileInput" type="file" accept=".txt,.md,.docx" hidden>
+      </label>
+      <h3>My documents</h3><div id="ownedList"></div>
+      <h3>Shared with me</h3><div id="sharedList"></div>
+    </aside>
+    <div class="editorWrap">
+      <div id="emptyState">Create or open a document to start editing.</div>
+      <div id="editorPane" hidden>
+        <div class="docHead">
+          <input id="docTitle" placeholder="Untitled document">
+          <span id="roleBadge" class="badge"></span>
+          <span id="saveStatus"></span>
+          <button id="shareBtn">Share</button>
+          <button id="deleteBtn">Delete</button>
+        </div>
+        <div id="sharePanel" hidden>
+          <b>Share this document</b>
+          <div class="shareRow">
+            <input id="shareEmail" placeholder="user email e.g. priya@demo">
+            <select id="shareRole"><option value="editor">Editor</option><option value="viewer">Viewer</option></select>
+            <button id="doShare" class="primary">Grant access</button>
+          </div>
+          <div id="shareList"></div>
+        </div>
+        <div class="toolbar" id="toolbar">
+          <select id="blockSel" title="Text style">
+            <option value="p">Normal text</option><option value="h1">Heading 1</option>
+            <option value="h2">Heading 2</option><option value="h3">Heading 3</option>
+          </select>
+          <button data-cmd="bold" title="Bold"><b>B</b></button>
+          <button data-cmd="italic" title="Italic"><i>I</i></button>
+          <button data-cmd="underline" title="Underline"><u>U</u></button>
+          <button data-cmd="insertUnorderedList" title="Bulleted list">• List</button>
+          <button data-cmd="insertOrderedList" title="Numbered list">1. List</button>
+          <button data-cmd="undo" title="Undo">↩</button>
+          <button data-cmd="redo" title="Redo">↪</button>
+        </div>
+        <div id="editor" contenteditable="true" spellcheck="true"></div>
+      </div>
+    </div>
+  </main>
+</section>
+<script>
+'use strict';
+/* Static DEMO build: mirrors the full Node+SQLite app client-side.
+   Data persists in localStorage (per browser). Sharing is simulated
+   between the seeded users in the same browser. The production build
+   (server.js) enforces the same rules server-side with SQLite. */
+const $ = (id) => document.getElementById(id);
+const USERS = [
+  { id: 1, name: 'Sanskar Hadole', email: 'sanskar@demo' },
+  { id: 2, name: 'Priya Sharma', email: 'priya@demo' },
+  { id: 3, name: 'Rahul Verma', email: 'rahul@demo' },
+];
+const KEY = 'ajaia_demo_db_v1';
+function seed() {
+  return { nextId: 3, docs: [
+    { id: 1, owner_id: 1, title: 'Welcome to Ajaia Docs', updated_at: Date.now(),
+      content: '<h1>Welcome</h1><p>This is a <b>seeded</b> document shared with Priya as <i>editor</i>.</p><ul><li>Try bold, italic, underline</li><li>Make headings and lists</li><li>Upload a .txt, .md or .docx file</li></ul>',
+      shares: [{ user_id: 2, role: 'editor' }] },
+    { id: 2, owner_id: 2, title: 'Priya — Product Notes', updated_at: Date.now() - 3600e3,
+      content: '<h2>Launch checklist</h2><p>Shared with Sanskar as <b>viewer</b> to demonstrate read-only access.</p><ol><li>Finalise scope</li><li>Ship MVP</li></ol>',
+      shares: [{ user_id: 1, role: 'viewer' }] },
+  ]};
+}
+let db;
+try { db = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { db = seed(); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+save();
+let me = null, current = null, saveTimer = null;
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const userById = (id) => USERS.find(u => u.id === id);
+function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : ''); setTimeout(() => t.className = '', 3200); }
+function roleOf(d) { if (!me) return null; if (d.owner_id === me.id) return 'owner'; const s = d.shares.find(s => s.user_id === me.id); return s ? s.role : null; }
+
+const SEED = USERS.map(u => u.email);
+$('seedBtns').innerHTML = SEED.map(e => `<button type="button" data-email="${e}">${e}</button>`).join('');
+$('seedBtns').addEventListener('click', (e) => { const em = e.target.dataset && e.target.dataset.email; if (em) { $('email').value = em; $('password').value = 'demo123'; } });
+
+$('loginForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const u = USERS.find(u => u.email === $('email').value.trim().toLowerCase());
+  if (!u || $('password').value !== 'demo123') return toast('Invalid email or password. Use a seeded user (password demo123).', true);
+  me = u; showApp();
+});
+$('logout').addEventListener('click', () => { me = null; current = null; $('appView').hidden = true; $('loginView').hidden = false; });
+
+function showApp() {
+  $('loginView').hidden = true; $('appView').hidden = false;
+  $('who').textContent = me.name + ' (' + me.email + ') · DEMO MODE';
+  renderLists();
+}
+function docItem(d) {
+  const r = roleOf(d);
+  const sub = r === 'owner' ? 'Owned by me' : `Shared by ${esc(userById(d.owner_id).name)} · ${r}`;
+  return `<div class="docItem ${current && current.id === d.id ? 'active' : ''}" data-id="${d.id}"><div class="t">${esc(d.title)}</div><div class="m">${sub} · ${new Date(d.updated_at).toLocaleString()}</div></div>`;
+}
+function renderLists() {
+  if (!me) return;
+  const q = $('search').value.trim().toLowerCase();
+  const mine = db.docs.filter(d => d.owner_id === me.id && d.title.toLowerCase().includes(q));
+  const shared = db.docs.filter(d => d.owner_id !== me.id && roleOf(d) && d.title.toLowerCase().includes(q));
+  $('ownedList').innerHTML = mine.length ? mine.map(docItem).join('') : '<div class="empty">No documents yet</div>';
+  $('sharedList').innerHTML = shared.length ? shared.map(docItem).join('') : '<div class="empty">Nothing shared with you yet</div>';
+}
+$('search').addEventListener('input', renderLists);
+document.querySelector('aside').addEventListener('click', (e) => { const el = e.target.closest('.docItem'); if (el) openDoc(Number(el.dataset.id)); });
+
+function openDoc(id) {
+  const d = db.docs.find(d => d.id === id);
+  if (!d || !roleOf(d)) return toast('You do not have access to this document.', true);
+  current = d;
+  $('emptyState').hidden = true; $('editorPane').hidden = false;
+  $('docTitle').value = d.title; $('editor').innerHTML = d.content;
+  const r = roleOf(d);
+  $('roleBadge').textContent = r === 'owner' ? 'Owner' : (r === 'editor' ? 'Editor' : 'Viewer');
+  const canEdit = r !== 'viewer';
+  $('editor').contentEditable = canEdit; $('docTitle').disabled = !canEdit;
+  $('toolbar').style.display = canEdit ? '' : 'none';
+  $('shareBtn').style.display = r === 'owner' ? '' : 'none';
+  $('deleteBtn').style.display = r === 'owner' ? '' : 'none';
+  $('sharePanel').hidden = true;
+  $('saveStatus').textContent = canEdit ? 'Saved' : 'Read-only';
+  renderShareList(); renderLists();
+}
+function renderShareList() {
+  if (!current) return;
+  const o = userById(current.owner_id);
+  $('shareList').innerHTML = [`<div>👑 ${esc(o.name)} (${esc(o.email)}) — owner</div>`]
+    .concat(current.shares.map(s => { const u = userById(s.user_id); return `<div>• ${esc(u.name)} (${esc(u.email)}) — ${s.role}</div>`; })).join('');
+}
+$('newDoc').addEventListener('click', () => {
+  const d = { id: db.nextId++, owner_id: me.id, title: 'Untitled document', content: '<p></p>', shares: [], updated_at: Date.now() };
+  db.docs.unshift(d); save(); openDoc(d.id); $('docTitle').focus(); $('docTitle').select();
+});
+function queueSave() {
+  if (!current || roleOf(current) === 'viewer') return;
+  $('saveStatus').textContent = 'Saving…';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    current.title = $('docTitle').value.trim() || 'Untitled document';
+    current.content = $('editor').innerHTML; current.updated_at = Date.now();
+    save(); $('saveStatus').textContent = 'Saved'; renderLists();
+  }, 700);
+}
+$('editor').addEventListener('input', queueSave);
+$('docTitle').addEventListener('input', queueSave);
+$('toolbar').addEventListener('click', (e) => {
+  const cmd = e.target.closest('button')?.dataset.cmd;
+  if (cmd) { document.execCommand(cmd, false, null); $('editor').focus(); queueSave(); }
+});
+$('blockSel').addEventListener('change', (e) => { document.execCommand('formatBlock', false, e.target.value); $('editor').focus(); queueSave(); });
+$('shareBtn').addEventListener('click', () => { $('sharePanel').hidden = !$('sharePanel').hidden; });
+$('doShare').addEventListener('click', () => {
+  const email = $('shareEmail').value.trim().toLowerCase();
+  const target = USERS.find(u => u.email === email);
+  if (!target) return toast(`No user found with email ${email}. Try a seeded user (see login screen).`, true);
+  if (target.id === me.id) return toast('You already own this document.', true);
+  const ex = current.shares.find(s => s.user_id === target.id);
+  if (ex) ex.role = $('shareRole').value; else current.shares.push({ user_id: target.id, role: $('shareRole').value });
+  save(); renderShareList(); toast(`Shared with ${target.name} as ${$('shareRole').value}`);
+});
+$('deleteBtn').addEventListener('click', () => {
+  if (!confirm('Delete "' + current.title + '"?')) return;
+  db.docs = db.docs.filter(d => d.id !== current.id); save(); current = null;
+  $('editorPane').hidden = true; $('emptyState').hidden = false; renderLists(); toast('Document deleted');
+});
+
+/* ---- upload import: txt / md / docx ---- */
+function mdToHtml(md) {
+  return md.split(/\r?\n/).map(line => {
+    const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
+    if (/^# /.test(line)) return '<h1>' + inline(line.slice(2)) + '</h1>';
+    if (/^## /.test(line)) return '<h2>' + inline(line.slice(3)) + '</h2>';
+    if (/^### /.test(line)) return '<h3>' + inline(line.slice(4)) + '</h3>';
+    if (/^[-*] /.test(line)) return '<ul><li>' + inline(line.slice(2)) + '</li></ul>';
+    if (/^\d+\. /.test(line)) return '<ol><li>' + inline(line.replace(/^\d+\. /, '')) + '</li></ol>';
+    return line.trim() ? '<p>' + inline(line) + '</p>' : '';
+  }).join('');
+}
+async function docxToHtml(buf) {
+  // Minimal .docx reader: unzip word/document.xml via DecompressionStream, map runs to HTML.
+  const bytes = new Uint8Array(buf); const dv = new DataView(buf);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= 0; i--) { if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; } }
+  if (eocd < 0) throw new Error('Not a valid .docx file');
+  let off = dv.getUint32(eocd + 16, true); const count = dv.getUint16(eocd + 10, true);
+  for (let n = 0; n < count; n++) {
+    const nameLen = dv.getUint16(off + 28, true), extraLen = dv.getUint16(off + 30, true), commentLen = dv.getUint16(off + 32, true);
+    const name = new TextDecoder().decode(bytes.subarray(off + 46, off + 46 + nameLen));
+    if (name === 'word/document.xml') {
+      const method = dv.getUint16(off + 10, true), compSize = dv.getUint32(off + 20, true), localOff = dv.getUint32(off + 42, true);
+      const lName = dv.getUint16(localOff + 26, true), lExtra = dv.getUint16(localOff + 28, true);
+      const start = localOff + 30 + lName + lExtra;
+      const comp = bytes.subarray(start, start + compSize);
+      let xml;
+      if (method === 0) xml = new TextDecoder().decode(comp);
+      else {
+        const stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        xml = await new Response(stream).text();
+      }
+      const paras = xml.split(/<w:p[ >]/).slice(1).map(p => {
+        const style = (p.match(/<w:pStyle w:val="([^"]+)"/) || [])[1] || '';
+        const tag = /Heading1/i.test(style) ? 'h1' : /Heading2/i.test(style) ? 'h2' : /Heading3/i.test(style) ? 'h3' : 'p';
+        const runs = [...p.matchAll(/<w:r[ >]([\s\S]*?)<\/w:r>/g)].map(m => {
+          const t = [...m[1].matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(x => x[1]).join('');
+          if (!t) return '';
+          let s = esc(t);
+          if (/<w:b\/>|<w:b /.test(m[1])) s = '<b>' + s + '</b>';
+          if (/<w:i\/>|<w:i /.test(m[1])) s = '<i>' + s + '</i>';
+          if (/<w:u /.test(m[1])) s = '<u>' + s + '</u>';
+          return s;
+        }).join('');
+        return runs ? `<${tag}>${runs}</${tag}>` : '';
+      }).join('');
+      return paras || '<p></p>';
+    }
+    off += 46 + nameLen + extraLen + commentLen;
+  }
+  throw new Error('word/document.xml not found in .docx');
+}
+$('fileInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  if (!/\.(txt|md|docx)$/i.test(file.name)) return toast('Unsupported file type. Supported: .txt, .md, .docx', true);
+  if (file.size > 5 * 1024 * 1024) return toast('File too large (max 5 MB)', true);
+  try {
+    let html;
+    if (/\.docx$/i.test(file.name)) html = await docxToHtml(await file.arrayBuffer());
+    else if (/\.md$/i.test(file.name)) html = mdToHtml(await file.text());
+    else html = (await file.text()).split(/\r?\n/).map(l => l.trim() ? '<p>' + esc(l) + '</p>' : '').join('') || '<p></p>';
+    const d = { id: db.nextId++, owner_id: me.id, title: file.name.replace(/\.[^.]+$/, ''), content: html, shares: [], updated_at: Date.now() };
+    db.docs.unshift(d); save(); toast('Imported "' + d.title + '"'); openDoc(d.id);
+  } catch (err) { toast(err.message, true); }
+});
+
+</script>
+</body></html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ajaia Docs</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<div id="toast"></div>
+
+<section id="loginView" class="login">
+  <h1>📄 Ajaia Docs</h1>
+  <p class="sub">Lightweight collaborative document editor</p>
+  <form id="loginForm">
+    <label>Email <input id="email" type="email" required placeholder="sanskar@demo"></label>
+    <label>Password <input id="password" type="password" required placeholder="demo123"></label>
+    <button type="submit">Log in</button>
+  </form>
+  <div class="seeded">
+    <b>Seeded test users</b> (password for all: <code>demo123</code>) — click to fill:
+    <div id="seedBtns"></div>
+  </div>
+</section>
+
+<section id="appView" hidden>
+  <header>
+    <span class="logo">📄 Ajaia Docs</span>
+    <input id="search" placeholder="Search documents…">
+    <span id="who"></span>
+    <button id="logout">Log out</button>
+  </header>
+  <main>
+    <aside>
+      <button id="newDoc" class="primary">+ New document</button>
+      <label class="uploadBtn">⬆ Upload .txt / .md / .docx
+        <input id="fileInput" type="file" accept=".txt,.md,.docx" hidden>
+      </label>
+      <h3>My documents</h3><div id="ownedList"></div>
+      <h3>Shared with me</h3><div id="sharedList"></div>
+    </aside>
+    <div class="editorWrap">
+      <div id="emptyState">Create or open a document to start editing.</div>
+      <div id="editorPane" hidden>
+        <div class="docHead">
+          <input id="docTitle" placeholder="Untitled document">
+          <span id="roleBadge" class="badge"></span>
+          <span id="saveStatus"></span>
+          <button id="shareBtn">Share</button>
+          <button id="deleteBtn">Delete</button>
+        </div>
+        <div id="sharePanel" hidden>
+          <b>Share this document</b>
+          <div class="shareRow">
+            <input id="shareEmail" placeholder="user email e.g. priya@demo">
+            <select id="shareRole"><option value="editor">Editor</option><option value="viewer">Viewer</option></select>
+            <button id="doShare" class="primary">Grant access</button>
+          </div>
+          <div id="shareList"></div>
+        </div>
+        <div class="toolbar" id="toolbar">
+          <select id="blockSel" title="Text style">
+            <option value="p">Normal text</option><option value="h1">Heading 1</option>
+            <option value="h2">Heading 2</option><option value="h3">Heading 3</option>
+          </select>
+          <button data-cmd="bold" title="Bold"><b>B</b></button>
+          <button data-cmd="italic" title="Italic"><i>I</i></button>
+          <button data-cmd="underline" title="Underline"><u>U</u></button>
+          <button data-cmd="insertUnorderedList" title="Bulleted list">• List</button>
+          <button data-cmd="insertOrderedList" title="Numbered list">1. List</button>
+          <button data-cmd="undo" title="Undo">↩</button>
+          <button data-cmd="redo" title="Redo">↪</button>
+        </div>
+        <div id="editor" contenteditable="true" spellcheck="true"></div>
+      </div>
+    </div>
+  </main>
+</section>
+<script src="/app.js"></script>
+</body></html>

@@ -1,0 +1,1 @@
+{"description":"Lightweight collaborative document editor (AJAIA assessment)","engines":{"node":">=22"},"main":"server.js","name":"ajaia-docs","scripts":{"start":"node server.js","test":"node --test test/api.test.js"},"type":"commonjs","version":"1.0.0"}
